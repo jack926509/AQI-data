@@ -1,0 +1,25 @@
+name: probe-moenv
+
+# 連線測試：不帶金鑰，只看 GitHub Actions 機器能否連到環境部 API（TCP/TLS/HTTP 回應）。
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Runner public IP / region
+        run: curl -sS -m 15 https://api.github.com/meta -o /dev/null -w "github api: %{http_code}\n" || true
+      - name: Reach data.moenv.gov.tw
+        run: |
+          set +e
+          for i in 1 2 3; do
+            curl -sS -m 30 -o body.txt -w "try $i: HTTP %{http_code}, connect %{time_connect}s, total %{time_total}s, ip %{remote_ip}\n" \
+              "https://data.moenv.gov.tw/api/v2/aqx_p_187?format=JSON&limit=1&offset=0"
+            echo "exit=$?"
+            head -c 400 body.txt; echo
+            sleep 5
+          done
