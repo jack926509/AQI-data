@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 * * * *"   # 每小時第 17 分（UTC），避開整點壅塞
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch_cems.py
+      - .github/workflows/fetch.yml
 
 permissions:
   contents: write
