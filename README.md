@@ -73,6 +73,41 @@ raw.githubusercontent.com 會快取約 5 分鐘。
 - `pct_of_std` 只在 `m_value` 是數字且 `std` 大於 0 時才算，否則為 `null`。
 - `error`：`no_data` 表示 API 查無該廠資料；`fetch_failed` 表示當次抓取失敗（附 `detail`，例如 `HTTP 500`）。出錯的廠不會沿用舊數字，也不會補值。
 
+## aqi.json（全台空氣品質指標）
+
+```
+https://raw.githubusercontent.com/jack926509/cems-data/main/aqi.json
+```
+
+來源：環境部環境資料開放平臺 [AQX_P_432 空氣品質指標(AQI)](https://data.moenv.gov.tw/dataset/detail/AQX_P_432)，全台各測站（目前 84 站），每小時第 37 分（UTC）更新（`.github/workflows/aqi.yml`、`scripts/fetch_aqi.py`）。
+
+```jsonc
+{
+  "generated_at": "2026-12-19T11:03:37+08:00",
+  "source": "環境部環境資料開放平臺 AQX_P_432 空氣品質指標(AQI)",
+  "publishtime_latest": "2026/12/19 10:00:00",
+  "count": 84,
+  "stations": [
+    {
+      "siteid": "36",
+      "sitename": "南投",           // 測站名
+      "county": "南投縣",           // 縣市
+      "aqi": "40",                  // AQI
+      "status": "良好",             // 狀態
+      "pollutant": null,            // 主要污染物（AQI ≤ 50 時環境部不填，記為 null）
+      "pm2_5": "8",                 // API 欄位 pm2.5
+      "pm10": "21",
+      "o3": "6",
+      "publishtime": "2026/12/19 10:00:00"   // 發布時間
+    }
+  ]
+}
+```
+
+- 數值照錄環境部原值（字串），不換算；欄位缺漏或空字串記為 `null`。
+- 依縣市、測站名排序。
+- 抓取失敗時不覆寫，保留上一份 aqi.json，該次 Actions 會顯示失敗。
+
 ## 免責說明
 
 本資料僅為環境部公開資料的轉錄與整理。`pct_of_std` 只是監測值除以標準值的算術結果；單一小時值與排放標準的比較方式（平均時段、狀態碼、校正等）依法規另有規定，**本專案不認定任何違法情事**。正式資料請以環境部公布者為準。
