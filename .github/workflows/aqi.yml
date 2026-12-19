@@ -1,0 +1,41 @@
+name: fetch-aqi
+
+on:
+  schedule:
+    - cron: "37 * * * *"   # 每小時第 37 分（UTC），與 CEMS（第 17 分）錯開
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch_aqi.py
+      - .github/workflows/aqi.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-aqi
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch AQX_P_432
+        env:
+          MOENV_API_KEY: ${{ secrets.MOENV_API_KEY }}
+        run: python scripts/fetch_aqi.py aqi.json
+      - name: Commit aqi.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aqi.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "aqi $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
