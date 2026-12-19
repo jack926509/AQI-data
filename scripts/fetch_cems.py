@@ -85,7 +85,7 @@ def build_plant(name, cno, records):
             entry[k] = r.get(k)
         if item in PCT_ITEMS:
             mv, sd = to_float(r.get("m_value")), to_float(r.get("std"))
-            entry["pct_of_std"] = round(mv / sd * 100, 1) if mv is not None and sd else None
+            entry["pct_of_std"] = round(mv / sd * 100, 1) if mv is not None and sd is not None and sd > 0 else None
         stacks.setdefault(polno, {})[ITEMS[item]] = entry
     if not stacks:
         return {"name": name, "cno": cno, "data_time": latest, "error": "no_data"}
