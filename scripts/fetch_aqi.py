@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 API = "https://data.moenv.gov.tw/api/v2/aqx_p_432"
 SITES_API = "https://data.moenv.gov.tw/api/v2/aqx_p_07"
-ZONE_ORDER = ["北部", "竹苗", "中部", "雲嘉南", "高屏", "宜蘭", "花東", "離島"]
+ZONE_ORDER = ["北部", "竹苗", "中部", "雲嘉南", "高屏", "宜蘭", "花東", "其他"]
 COUNTY_ZONE = {
     "基隆市": "北部", "臺北市": "北部", "新北市": "北部", "桃園市": "北部",
     "新竹市": "竹苗", "新竹縣": "竹苗", "苗栗縣": "竹苗",
@@ -25,7 +25,7 @@ COUNTY_ZONE = {
     "高雄市": "高屏", "屏東縣": "高屏",
     "宜蘭縣": "宜蘭",
     "花蓮縣": "花東", "臺東縣": "花東",
-    "澎湖縣": "離島", "金門縣": "離島", "連江縣": "離島",
+    "澎湖縣": "其他", "金門縣": "其他", "連江縣": "其他",  # 環境部 AQX_P_07 將離島列為「其他」
 }
 TPE = timezone(timedelta(hours=8))
 # 輸出欄位 <- API 欄位（小寫比對）
